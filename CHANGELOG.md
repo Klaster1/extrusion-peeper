@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/Klaster1/extrusion-peeper/compare/v1.2.0...v1.2.1) (2026-12-29)
+
+
+### Reverts
+
+* stop shipping a Windows zip, so the setup needs Node.js again and is the same on every OS ([5b7cf44](https://github.com/Klaster1/extrusion-peeper/commit/5b7cf44077c760239a9dfbd6fbd96dd17ae66f1e))
+
 ## [1.2.0](https://github.com/Klaster1/extrusion-peeper/compare/v1.1.0...v1.2.0) (2026-12-29)
 
 
