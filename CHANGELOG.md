@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/Klaster1/extrusion-peeper/compare/v1.1.0...v1.2.0) (2026-12-29)
+
+
+### Features
+
+* keep your settings when you update, by storing them outside the app's folder ([3b952d6](https://github.com/Klaster1/extrusion-peeper/commit/3b952d6a3638b47cc3da72d1900ea99b85f9be78))
+* run on Windows from a zip, with nothing else to install ([8f00459](https://github.com/Klaster1/extrusion-peeper/commit/8f004597382987c5d566c56b2263329e03c40273))
+
 ## [1.1.0](https://github.com/Klaster1/extrusion-peeper/compare/v1.0.0...v1.1.0) (2026-12-29)
 
 
