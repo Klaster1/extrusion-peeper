@@ -9,6 +9,7 @@ import {
   toArray,
 } from "rxjs";
 import {
+  combineSensors,
   createSensorReader,
   pollSensors,
   sensorOptions,
@@ -183,6 +184,23 @@ const ams: SensorSetting = {
   label: "AMS",
   icon: "spool",
 };
+
+describe("combineSensors", () => {
+  it("lists the sensors of every source as each one updates", () => {
+    const named = (id: string) => ({ id }) as Sensor;
+    const hubs$ = new BehaviorSubject<Sensor[]>([]);
+    const printers$ = new BehaviorSubject<Sensor[]>([]);
+    const lists: string[][] = [];
+    combineSensors(hubs$, printers$).subscribe((sensors) =>
+      lists.push(sensors.map(({ id }) => id))
+    );
+
+    printers$.next([named("ams")]);
+    hubs$.next([named("chamber")]);
+
+    assert.deepEqual(lists, [[], ["ams"], ["chamber", "ams"]]);
+  });
+});
 
 describe("sensorReadings", () => {
   it("shows what each sensor is set to display, in the settings order", () => {

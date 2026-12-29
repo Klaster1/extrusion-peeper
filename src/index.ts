@@ -1,12 +1,30 @@
+import { distinctUntilChanged, map, shareReplay } from "rxjs";
+import { isDeepStrictEqual } from "util";
 import { settings$, updateSettings } from "./settings.ts";
-import { sensorOptions$, sensorReadings$ } from "./tapo.ts";
+import { tapoSensors$ } from "./tapo.ts";
+import { amsSensors, printerAnnouncements, rememberPrinters } from "./bambu.ts";
+import { readAccessCode } from "./slicer.ts";
+import { combineSensors, sensorOptions, sensorReadings } from "./sensors.ts";
+import type { SensorSetting } from "./protocol.ts";
 import { cameraConfigChanges, createCameraRelay } from "./camera.ts";
 import { createApp, serveOnPort } from "./app.ts";
 
+// Shared, so the hubs and printers are only connected to once, while a page is open
+const sensors$ = combineSensors(
+  tapoSensors$,
+  amsSensors(rememberPrinters(printerAnnouncements()), { readAccessCode })
+).pipe(shareReplay({ refCount: true, bufferSize: 1 }));
+
 const { listen } = createApp({
   settings$,
-  sensorReadings$,
-  sensorOptions$,
+  sensorReadings$: sensorReadings(
+    sensors$,
+    settings$.pipe(
+      map((settings) => settings.sensors),
+      distinctUntilChanged<SensorSetting[]>(isDeepStrictEqual)
+    )
+  ),
+  sensorOptions$: sensorOptions(sensors$),
   cameraRelay: createCameraRelay(cameraConfigChanges(settings$)),
   updateSettings,
 });

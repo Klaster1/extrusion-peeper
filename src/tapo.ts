@@ -1,17 +1,13 @@
 import {
-  distinctUntilChanged,
   firstValueFrom,
-  map,
   of,
   retry,
-  shareReplay,
   skip,
   startWith,
   switchMap,
   take,
   throwError,
 } from "rxjs";
-import { isDeepStrictEqual } from "util";
 import {
   refreshTapoToken,
   tapoFullCredentials$,
@@ -19,15 +15,7 @@ import {
 } from "./credentials.ts";
 import { listDevices, loginDevice, TapoTokenExpiredError } from "./tapo-api.ts";
 import type { TapoCredentials } from "./credentials.ts";
-import { settings$ } from "./settings.ts";
-import {
-  createSensorReader,
-  pollSensors,
-  sensorOptions,
-  sensorReadings,
-  toSensors,
-} from "./sensors.ts";
-import type { SensorSetting } from "./protocol.ts";
+import { createSensorReader, pollSensors, toSensors } from "./sensors.ts";
 
 const listDevices$ = tapoToken$.pipe(
   take(1),
@@ -55,7 +43,7 @@ const connectHubs = async (credentials: TapoCredentials) => {
   );
 };
 
-const sensors$ = toSensors(
+export const tapoSensors$ = toSensors(
   tapoFullCredentials$.pipe(
     switchMap((credentials) =>
       credentials
@@ -65,19 +53,4 @@ const sensors$ = toSensors(
     // Shows the readouts with dashes until the first read
     startWith([])
   )
-).pipe(
-  shareReplay({
-    refCount: true,
-    bufferSize: 1,
-  })
 );
-
-export const sensorReadings$ = sensorReadings(
-  sensors$,
-  settings$.pipe(
-    map((settings) => settings.sensors),
-    distinctUntilChanged<SensorSetting[]>(isDeepStrictEqual)
-  )
-);
-
-export const sensorOptions$ = sensorOptions(sensors$);

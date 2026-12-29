@@ -18,7 +18,7 @@ Last year I bought my first printer - a P1S - and very quickly discovered how ba
 # How to
 
 1. Get a Tplink/Tapo camera and set it up to stream over LAN. You'll need the camera host (like an IP - 192.168.1.20), camera login, and password.
-2. Get a Tplink/Tapo temperature and humidity sensor and place it somewhere in the print chamber, and another one in the AMS or dry box if you like. To display readings alongside the video stream, you'll need to put your Tapo credentials into settings.
+2. Get a Tplink/Tapo temperature and humidity sensor and place it somewhere in the print chamber, and another one in the dry box if you like. To display readings alongside the video stream, you'll need to put your Tapo credentials into settings. A Bambu Lab AMS needs no extra sensor, see [AMS](#ams).
 3. Install Node.js 26.13 or newer and npm 12 (`npm install -g npm@12`), clone this repo, cd into it and run `npm install`, then `npm run start`. npm 12 only runs the install script of `ffmpeg-static`, which downloads FFmpeg. This will create a `settings.json` file - that's where you put the camera and sensor settings.
 4. The app will print "You can now peep at extrusions over at: http://localhost:2024". Navigate to the link. If set up correctly and the camera is online, you'll observe the footage. For the sensors, click on the "Settings" button in the top-left corner and click "Add sensor" for each readout you want. Pick the sensor, whether it shows temperature or humidity, a label and an icon, then click "Save". The same sensor can be added twice to show both. Drag sensors by their handles to reorder the overlay. The "Camera" tab sets how the video fits the page: whole, cropped to fill it, or stretched.
 5. To use with Orca Slicer 2.5 or newer, put the peeper into its own tab with the Web Tabs plugin:
@@ -53,6 +53,17 @@ The camera has to send H.264 video, which is passed to the page as is.
 
 1. Tapo T310
 2. Tapo T315
+
+## AMS
+
+Bambu Lab AMS units show up in the sensor list by themselves, with the temperature and humidity from their built-in sensor. There is nothing to set up if:
+
+1. The peeper runs on the computer where you use Orca Slicer or Bambu Studio with the printer. It takes the printer's LAN access code from the slicer's config.
+2. The printer is on the same network, so the peeper can hear it announce its address on UDP port 2021. Allow Node.js through the firewall if asked.
+
+The peeper only reads the printer's status, and LAN-only or developer mode isn't needed. The AMS measures at its main board, so it can read a bit warmer than a separate sensor.
+
+Tested with a P1S and the first AMS. The humidity percentage needs a printer firmware that reports it, older ones only have a level from 1 to 5, which isn't shown.
 
 ## Slicer
 

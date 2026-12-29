@@ -90,6 +90,12 @@ export const toSensors = (
     )
   );
 
+/** One list of the sensors from every source. Each source has to start with a list. */
+export const combineSensors = (
+  ...sources: Observable<Sensor[]>[]
+): Observable<Sensor[]> =>
+  combineLatest(sources).pipe(map((lists) => lists.flat()));
+
 /** The readouts in their settings order, each with the reading it displays. */
 export const sensorReadings = (
   sensors$: Observable<Sensor[]>,

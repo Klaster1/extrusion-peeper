@@ -30,7 +30,7 @@ export const SensorSettingSchema = z.object({
 
 export type SensorSetting = z.infer<typeof SensorSettingSchema>;
 
-/** A sensor the hubs know about, offered in the settings dropdowns. */
+/** A sensor of a Tapo hub or an AMS unit, offered in the settings dropdowns. */
 export type SensorOption = {
   id: string;
   name: string;
@@ -40,7 +40,7 @@ export type SensorOption = {
 
 /**
  * A readout's last value, in its settings order. An offline sensor's value is
- * the last one its hub got. A sensor the hubs don't list reads `null`.
+ * the last one its hub or printer sent. A sensor that isn't listed reads `null`.
  */
 export type SensorReading = {
   display: SensorDisplay;
