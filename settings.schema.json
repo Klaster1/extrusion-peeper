@@ -3,7 +3,7 @@
   "type": "object",
   "properties": {
     "$schema": {
-      "default": "./settings.schema.json",
+      "default": "https://raw.githubusercontent.com/Klaster1/extrusion-peeper/main/settings.schema.json",
       "type": "string"
     },
     "login": {

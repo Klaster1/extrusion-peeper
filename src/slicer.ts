@@ -1,31 +1,12 @@
 import { promises as fs } from "fs";
-import { homedir } from "os";
 import { join } from "path";
 import * as z from "zod/v4";
-
-const configFolder = (
-  platform: NodeJS.Platform,
-  env: NodeJS.ProcessEnv,
-  home: string
-) => {
-  switch (platform) {
-    case "win32":
-      return env.APPDATA ?? join(home, "AppData", "Roaming");
-    case "darwin":
-      return join(home, "Library", "Application Support");
-    default:
-      return env.XDG_CONFIG_HOME ?? join(home, ".config");
-  }
-};
+import { configFolder } from "./config-folder.ts";
 
 /** The config files of the slicers, whether they are installed or not. */
-export const slicerConfigs = (
-  platform = process.platform,
-  env = process.env,
-  home = homedir()
-) =>
+export const slicerConfigs = (folder = configFolder()) =>
   ["OrcaSlicer", "BambuStudio"].map((slicer) =>
-    join(configFolder(platform, env, home), slicer, `${slicer}.conf`)
+    join(folder, slicer, `${slicer}.conf`)
   );
 
 const CodesSchema = z.record(z.string(), z.string()).default({});

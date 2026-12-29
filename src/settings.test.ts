@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { promises as fs } from "fs";
 import { tmpdir } from "os";
 import path from "path";
-import type { Subscription } from "rxjs";
+import { firstValueFrom, type Subscription } from "rxjs";
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -198,6 +198,50 @@ describe("watchSettings", () => {
   });
 });
 
+describe("watchSettings with settings in the app's folder", () => {
+  const firstSettings = (oldFile: string, newFile: string) =>
+    firstValueFrom(watchSettings(newFile, oldFile));
+
+  beforeEach(() => {
+    mock.method(console, "log", () => {});
+  });
+
+  afterEach(() => mock.restoreAll());
+
+  it("copies them to the new folder and keeps the old file", async () => {
+    await writeSettings({
+      $schema: "./settings.schema.json",
+      cameraHost: "192.168.1.20",
+      sensors: [ams],
+    });
+    const newFile = path.join(dir, "new", "settings.json");
+
+    const settings = await firstSettings(file, newFile);
+
+    assert.equal(settings.cameraHost, "192.168.1.20");
+    assert.deepEqual(settings.sensors, [ams]);
+    assert.equal(settings.$schema, DEFAULT_SETTINGS.$schema);
+    assert.equal(
+      await fs.readFile(newFile, "utf-8"),
+      await fs.readFile(file, "utf-8")
+    );
+  });
+
+  it("doesn't overwrite newer settings", async () => {
+    await writeSettings({ port: 1 });
+    const newFile = path.join(dir, "new.json");
+    await fs.writeFile(newFile, JSON.stringify({ port: 2 }));
+
+    assert.equal((await firstSettings(file, newFile)).port, 2);
+  });
+
+  it("starts with the defaults when there are none", async () => {
+    const newFile = path.join(dir, "new", "settings.json");
+
+    assert.deepEqual(await firstSettings(file, newFile), DEFAULT_SETTINGS);
+  });
+});
+
 describe("settings.schema.json", () => {
   it("allows the same values as the app", async () => {
     const schema = JSON.parse(
@@ -208,6 +252,7 @@ describe("settings.schema.json", () => {
     );
     const sensor = schema.properties.sensors.items.properties;
 
+    assert.equal(schema.properties.$schema.default, DEFAULT_SETTINGS.$schema);
     assert.deepEqual(sensor.display.enum, SENSOR_DISPLAYS);
     assert.deepEqual(sensor.icon.enum, SENSOR_ICONS);
     assert.deepEqual(schema.properties.cameraFit.enum, CAMERA_FITS);

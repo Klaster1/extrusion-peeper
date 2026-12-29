@@ -6,39 +6,11 @@ import { join } from "path";
 import { readAccessCode, slicerConfigs } from "./slicer.ts";
 
 describe("slicerConfigs", () => {
-  const home = join("home", "bob");
-
-  it("looks in the config folder of each OS, in Orca Slicer first", () => {
-    const appData = join(home, "AppData", "Roaming");
-    assert.deepEqual(slicerConfigs("win32", {}, home), [
-      join(appData, "OrcaSlicer", "OrcaSlicer.conf"),
-      join(appData, "BambuStudio", "BambuStudio.conf"),
+  it("looks in Orca Slicer first", () => {
+    assert.deepEqual(slicerConfigs("folder"), [
+      join("folder", "OrcaSlicer", "OrcaSlicer.conf"),
+      join("folder", "BambuStudio", "BambuStudio.conf"),
     ]);
-    assert.equal(
-      slicerConfigs("darwin", {}, home)[0],
-      join(
-        home,
-        "Library",
-        "Application Support",
-        "OrcaSlicer",
-        "OrcaSlicer.conf"
-      )
-    );
-    assert.equal(
-      slicerConfigs("linux", {}, home)[0],
-      join(home, ".config", "OrcaSlicer", "OrcaSlicer.conf")
-    );
-  });
-
-  it("follows a moved config folder", () => {
-    assert.equal(
-      slicerConfigs("win32", { APPDATA: "moved" }, home)[0],
-      join("moved", "OrcaSlicer", "OrcaSlicer.conf")
-    );
-    assert.equal(
-      slicerConfigs("linux", { XDG_CONFIG_HOME: "moved" }, home)[0],
-      join("moved", "OrcaSlicer", "OrcaSlicer.conf")
-    );
   });
 });
 

@@ -1,6 +1,6 @@
 import { distinctUntilChanged, map, shareReplay } from "rxjs";
 import { isDeepStrictEqual } from "util";
-import { settings$, updateSettings } from "./settings.ts";
+import { settings$, SETTINGS_FILE, updateSettings } from "./settings.ts";
 import { tapoSensors$ } from "./tapo.ts";
 import { amsSensors, printerAnnouncements, rememberPrinters } from "./bambu.ts";
 import { readAccessCode } from "./slicer.ts";
@@ -33,4 +33,5 @@ serveOnPort(settings$, listen).subscribe((port) => {
   console.log(
     `You can now peep at extrusions over at: http://localhost:${port}`
   );
+  console.log(`Your settings are in ${SETTINGS_FILE}`);
 });
