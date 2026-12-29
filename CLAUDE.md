@@ -33,8 +33,10 @@ The version, `CHANGELOG.md` and the releases come from the commit titles, throug
 
 ## Releases
 
-`.github/workflows/release.yml` runs the typecheck and the tests on every pull request and every push to `main`. After they pass on `main`, release-please opens a pull request titled `chore(main): release <version>` if there is something to release, and the workflow merges it at once. The same run then tags `v<version>` and publishes a GitHub Release with the new changelog section. So every pushed `feat` or `fix` is released within minutes.
+`.github/workflows/release.yml` runs the typecheck and the tests on every pull request and every push to `main`. After they pass on `main`, release-please opens a pull request titled `chore(main): release <version>` if there is something to release, and the workflow merges it at once. The same run then tags `v<version>` and publishes a GitHub Release with the new changelog section. Then it builds the Windows zip and attaches it to the release. So every pushed `feat` or `fix` is released within minutes.
 
+- Keep the name of the zip the same in every release. The README links to the latest zip by that name.
+- Rerun the `package` job if it is the only one that failed. The README's download link is broken until it passes.
 - Failing tests block the release. Fix them and push again, and the next green run releases everything since the last version.
 - The workflow uses the default token, so there is no secret to renew. The repo setting "Allow GitHub Actions to create and approve pull requests" has to stay on. The merge and the tag start no other workflows, so anything that has to run on a release belongs in this one.
 - If the merge step fails, the release pull request stays open. Merge it by hand, and that push publishes the release.
