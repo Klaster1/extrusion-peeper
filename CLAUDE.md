@@ -20,3 +20,21 @@ Use the Node version from `.node-version` (26.13, through fnm). The shell's defa
 ## Style
 
 Format with `npx prettier --trailing-comma es5 --write <files>`.
+
+## Commits and versions
+
+The version, `CHANGELOG.md` and the releases come from the commit titles, through [release-please](https://github.com/googleapis/release-please). Never edit `version` in `package.json` or `package-lock.json`, or `CHANGELOG.md`, by hand.
+
+- Write every commit title and pull request title as a [Conventional Commit](https://www.conventionalcommits.org): `type(scope): subject`, with the scope optional.
+- `feat` bumps the minor version, `fix` the patch version. `feat!`, `fix!` or a `BREAKING CHANGE:` footer bumps the major version.
+- `feat`, `fix`, `perf` and `revert` go into the changelog. `build`, `chore`, `ci`, `docs`, `refactor`, `style` and `test` do not, and do not make a release on their own.
+- For `feat` and `fix`, the subject is the changelog line: one user-visible change in user terms, with no internals.
+- Merge pull requests with a squash, and keep both the PR title and the commit title conventional.
+
+## Releases
+
+`.github/workflows/release.yml` runs the typecheck and the tests on every pull request and every push to `main`. After they pass on `main`, release-please opens a pull request titled `chore(main): release <version>` if there is something to release, and the workflow merges it at once. The same run then tags `v<version>` and publishes a GitHub Release with the new changelog section. So every pushed `feat` or `fix` is released within minutes.
+
+- Failing tests block the release. Fix them and push again, and the next green run releases everything since the last version.
+- The workflow uses the default token, so there is no secret to renew. The repo setting "Allow GitHub Actions to create and approve pull requests" has to stay on. The merge and the tag start no other workflows, so anything that has to run on a release belongs in this one.
+- If the merge step fails, the release pull request stays open. Merge it by hand, and that push publishes the release.

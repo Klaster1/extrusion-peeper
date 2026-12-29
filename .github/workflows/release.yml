@@ -1,0 +1,75 @@
+name: Test and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest # The only OS the app was confirmed to work on.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          # Its npm cache runs the bundled npm in the repo, which engine-strict may refuse.
+          package-manager-cache: false
+
+      - run: npm install -g npm@12
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  release:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write # For the labels release-please tracks its pull requests with.
+      pull-requests: write
+    concurrency: release-please # Two quick pushes to main must not race on the release pull request.
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Opens a pull request that bumps the version and writes CHANGELOG.md from the commit titles.
+      - id: release
+        uses: googleapis/release-please-action@v5
+
+      # The release pull request holds only the version and the changelog, so it merges at once. The pull request comes
+      # from the step's output: GitHub's search for the label release-please puts on its pull requests can miss one
+      # opened seconds before. The search finds one left open by an earlier run.
+      - name: Merge the release pull request
+        id: merge
+        env:
+          RELEASE_PRS: ${{ steps.release.outputs.prs || '[]' }}
+        run: |
+          numbers=$( (jq -r '.[].number' <<< "$RELEASE_PRS"; gh pr list --label "autorelease: pending" --state open --json number --jq '.[].number') | sort -u)
+          for number in $numbers; do
+            merged=false
+            for attempt in 1 2 3 4 5; do
+              if gh pr merge "$number" --squash; then merged=true; break; fi
+              echo "Attempt $attempt failed: GitHub may still be working out whether #$number can merge."
+              sleep 10
+            done
+            if [ "$merged" != true ]; then
+              echo "::error::Could not merge #$number."
+              exit 1
+            fi
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          done
+          sleep 5 # GitHub may not list the merge right away.
+
+      # A merge made with the default token starts no workflow, so this run also tags the release and publishes it.
+      - name: Publish the release
+        if: steps.merge.outputs.merged == 'true'
+        uses: googleapis/release-please-action@v5
+        with:
+          skip-github-pull-request: true

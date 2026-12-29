@@ -1,5 +1,7 @@
 # Extrusion Peeper
 
+[Releases and what changed in them](https://github.com/Klaster1/extrusion-peeper/releases)
+
 Your printer camera shoots at 0.3fps 1mpx, preventing you from obsessing over every little detail of your printer extrusion? You like HOT print chambers at the tip of your fingers? Don't enjoy switching between three apps to monitor a print? Then this is for you!
 
 On a more serious note, Extrusion Peeper does two things:
@@ -62,6 +64,8 @@ The camera has to send H.264 video, which is passed to the page as is.
 These are very welcome, it's obvious I didn't pay much attention to how easy to use this is or whether it's compatible with many devices.
 
 Run `npm test` for the tests and `npm run typecheck` to check types. Every change needs tests, see [CLAUDE.md](CLAUDE.md).
+
+Versions and the changelog come from the commit titles, so write them as [Conventional Commits](https://www.conventionalcommits.org), such as `feat: show the AMS humidity` or `fix: reconnect to the camera`.
 
 # Extras
 
