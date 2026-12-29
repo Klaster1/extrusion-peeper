@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   test:
-    runs-on: windows-latest # The only OS the app was confirmed to work on.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -25,9 +29,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # Finds a broken zip before the version is released.
-      - run: npm run package
-      - run: npm run check-package
 
   release:
     needs: test
@@ -41,9 +42,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-    outputs:
-      # The first step publishes a release whose pull request was merged by hand.
-      tag: ${{ steps.release.outputs.tag_name || steps.publish.outputs.tag_name }}
     steps:
       # Opens a pull request that bumps the version and writes CHANGELOG.md from the commit titles.
       - id: release
@@ -75,35 +73,7 @@ jobs:
 
       # A merge made with the default token starts no workflow, so this run also tags the release and publishes it.
       - name: Publish the release
-        id: publish
         if: steps.merge.outputs.merged == 'true'
         uses: googleapis/release-please-action@v5
         with:
           skip-github-pull-request: true
-
-  package:
-    needs: release
-    if: needs.release.outputs.tag != ''
-    runs-on: windows-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.release.outputs.tag }}
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-
-      - run: npm install -g npm@12
-      - run: npm run package
-      - run: npm run check-package
-
-      - name: Attach the zip to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.release.outputs.tag }}
-        run: gh release upload $env:TAG dist/extrusion-peeper-windows.zip --clobber

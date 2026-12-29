@@ -7,9 +7,7 @@
     "start": "node src/index.ts",
     "dev": "node --inspect --watch ./src/index.ts",
     "test": "node --test --test-timeout=60000 \"src/**/*.test.ts\" \"src/**/*.test.js\"",
-    "typecheck": "tsc",
-    "package": "node scripts/package.ts",
-    "check-package": "node scripts/check-package.ts"
+    "typecheck": "tsc"
   },
   "keywords": [
     "3d printer",
